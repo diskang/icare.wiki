@@ -1,7 +1,12 @@
 此文档需要完善
 ####在pom.xml中配置相关的jar包：
 
-shiro-core，shiro-spring,shiro-web,shiro-ehcache,ehcache-core,ehcache-web
+- shiro-core
+- shiro-spring
+- shiro-web
+- shiro-ehcache
+- ehcache-core
+- ehcache-web
 因为shiro要用到ehcache，所以把ehcache也装下
 
 ###在web.xml中配置
