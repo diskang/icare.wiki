@@ -1,6 +1,6 @@
 祭出官网-[17. Web MVC framework](http://docs.spring.io/spring/docs/current/spring-framework-reference/html/mvc.html)
 
-####Controller
+####Controller使用
 
 请看第一个简单demo，仅仅为了显示如何使用Controller，不涉及业务层和数据访问。
 
@@ -49,14 +49,16 @@
 
 -参数传入：可以注意一下，示例中几种不同的参数传入方法，也可以直接传入数据model。参考GeroController和LoginController.java
 
-####如何取得Spring管理的bean
-使用SpringContextHolder，封装的代码参见/common/utils/SpringContextHolder.java
-
-如何使用可以参考/modules/sys/utils/UserUtils.java
-
 ####BaseController
 Controller的基类，代码路径/common/web/BaseController.java
 
 -初始化数据绑定
 
 -提供了模型数据验证方法
+
+####如何取得Spring管理的bean
+使用SpringContextHolder，封装的代码参见/common/utils/SpringContextHolder.java
+
+如何使用可以参考/modules/sys/utils/UserUtils.java
+
+
