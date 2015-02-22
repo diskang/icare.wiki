@@ -40,3 +40,52 @@ Shiro连接约束配置,即过滤链的定义
 	cancel_date	Date COMMENT '注销时间',
     PRIMARY KEY (id)
     ) COMMENT = '用户表';
+
+####entity层、persistence层（略）
+如果不明白的话，见[demo2](https://github.com/diskang/icare/wiki/%E3%80%90%E9%85%8D%E7%BD%AE%E3%80%91%E3%80%90%E4%BD%BF%E7%94%A8%E3%80%91%E3%80%90demo2%E3%80%91Mybatis)
+
+文件位置
+- java/**/sys/entity/User.java
+- java/**/sys/persistence/UserMapper.java
+- resources/**/UserMapper.xml
+
+####服务层
+java/**/sys/service/SystemService.java
+
+*TODO*
+
+####web层（LoginController）
+java/**/sys/web/LoginController.java
+
+LoginController负责打开登录页面(GET请求)和登录出错页面(POST请求)
+
+    @Controller
+    public class LoginController extends BaseController{
+        /**
+         * 管理登录
+         */
+        @RequestMapping(value = "${adminPath}/login", method = RequestMethod.GET)
+        public String login(HttpServletRequest request, HttpServletResponse response, Model model) {
+            User user = UserUtils.getUser();
+            // 如果已经登录，则跳转到管理首页
+            if(user.getUsername() != null){
+                return "redirect:"+Global.getAdminPath();
+            }
+            return "module/sys/sysLogin";
+        }
+
+        /**
+         * 登录失败，真正登录成功的POST请求由shiro 的Filter完成了
+         * 这个controller是捡酱油的
+         */
+        @RequestMapping(value = "${adminPath}/login", method = RequestMethod.POST)
+        public String login(@RequestParam(FormAuthenticationFilter.DEFAULT_USERNAME_PARAM) String username, HttpServletRequest request, HttpServletResponse response, Model model) {
+            User user = UserUtils.getUser();
+            // 如果已经登录，则跳转到管理首页
+            if(user.getUsername() != null){
+                return "redirect:"+Global.getAdminPath();
+            }
+            model.addAttribute(FormAuthenticationFilter.DEFAULT_USERNAME_PARAM, username);
+            model.addAttribute("isValidateCodeLogin", isValidateCodeLogin(username, true, false));
+            return "module/sys/sysLogin";
+        }
