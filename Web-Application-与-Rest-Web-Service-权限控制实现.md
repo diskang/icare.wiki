@@ -71,7 +71,9 @@ BaseService.java
         <property name="successUrl" value="${adminPath}" />
         <property name="filters">
             <map>
+                <!-- Web Application 过滤器 -->
                 <entry key="authc" value-ref="formAuthenticationFilter"/>
+                <!-- Web Service 过滤器 -->
                 <entry key="statelessAuthc" value-ref="statelessAuthcFilter"/>
             </map>
         </property>
@@ -79,6 +81,7 @@ BaseService.java
         <!-- 下面value值的第一个'/'代表的路径是相对于HttpServletRequest.getContextPath()的值来的 -->  
     	<!-- anon：它对应的过滤器里面是空的,什么都没做,这里.do和.jsp后面的*表示参数,比方说login.jsp?main这种 -->  
     	<!-- authc：该过滤器下的页面必须验证后才能访问,它是Shiro内置的一个拦截器org.apache.shiro.web.filter.authc.FormAuthenticationFilter -->
+        <!-- statelessAuthc:无状态过滤器 -->
         <property name="filterChainDefinitions">
             <value>
                 /static/** = anon
