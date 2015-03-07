@@ -31,13 +31,29 @@ BaseService.java
         <!-- <property name="sessionManager" ref="sessionManager" /> -->
         <property name = "realms">
             <list>
+                <!-- Web Application Realm -->
                 <ref bean = "systemAuthorizingRealm"/>
+                <!-- Web Service Realm -->
                 <ref bean = "statelessRealm"/>
             </list>
-        </property>
-        <property name="subjectDAO.sessionStorageEvaluator.sessionStorageEnabled" value="false"/>  
+        </property>  
         <property name="subjectFactory" ref="subjectFactory"/>
         <property name="cacheManager" ref="shiroCacheManager" />
+        <!-- 一种token只使用一个realm -->
         <property name="authenticator.authenticationStrategy" ref="firstExceptionStrategy"/>
     </bean>
 
+    <!-- stateless Realm实现 -->  
+        <bean id="statelessRealm"   
+            class="com.sjtu.icare.modules.sys.utils.security.StatelessRealm">  
+        <property name="cachingEnabled" value="false"/>  
+    </bean>  
+    <!-- Subject工厂 -->  
+    <bean id="subjectFactory"   
+        class="com.sjtu.icare.modules.sys.utils.security.StatelessDefaultSubjectFactory"/> 
+    <!-- stateless Filter --> 
+    <bean id="statelessAuthcFilter"   
+        class="com.sjtu.icare.modules.sys.utils.security.StatelessAuthcFilter"/>
+    <!-- 一种token只使用一个realm策略bean --> 
+    <bean id="firstExceptionStrategy"   
+        class="com.sjtu.icare.modules.sys.utils.security.FirstExceptionStrategy"/>
