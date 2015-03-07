@@ -190,3 +190,91 @@ SystemAuthorizingRealm -系统安全认证实现类
     <!— 有权限 —>  
     </shiro:hasRole>
 
+## Rest Web Service 权限实现
+
+Rest Web Service 权限主要负责API的权限管理
+
+主要由以下几个类进行控制
+
+StatelessDefaultSubjectFactory -无状态Subject实现类
+
+StatelessToken -无状态token令牌类
+
+StatelessAuthcFilter -无状态验证过滤类
+
+StatelessRealm -无状态认证实现类
+
+HmacSHA256Utils -无状态加密工具类
+
+### StatelessDefaultSubjectFactory ：
+
+主要负责Subject的创建
+
+### StatelessToken ：
+
+无状态令牌内容包含：
+
+username -用户名
+
+params -请求参数
+
+clientDigest -加密后token
+
+### StatelessAuthcFilter ：
+
+无状态验证过滤
+
+    public class StatelessAuthcFilter extends AccessControlFilter {
+        private static final Logger logger = Logger.getLogger(StatelessAuthcFilter.class);
+        protected boolean isAccessAllowed(ServletRequest request, ServletResponse response, Object mappedValue) throws Exception {  
+            return false;  
+        }
+        protected boolean onAccessDenied(ServletRequest request, ServletResponse response) throws Exception {  
+            //1、客户端生成的消息摘要  
+            String clientDigest = request.getParameter("digest");  
+            //2、客户端传入的用户身份  
+            String username = request.getParameter("username");  
+            //3、客户端请求的参数列表  
+            Map<String, String[]> params = new HashMap<String, String[]>(request.getParameterMap());  
+            params.remove("digest");  
+            //4、生成无状态Token  
+            
+            StatelessToken token = new StatelessToken(username, params, clientDigest);  
+            logger.debug("before login");
+            try {  
+                //5、委托给Realm进行登录 
+                Subject subject = getSubject(request, response);
+                subject.login(token);
+                // 下面进行不同错误的处理
+            } catch ( UnknownAccountException uae ) { 
+                onLoginFail(response,"No Account");
+                return false;
+            } catch ( IncorrectCredentialsException ice ) { 
+            onLoginFail(response,"Key incorrect");
+            return false;
+            } catch (LockedAccountException lae ) { 
+                onLoginFail(response,"Account Locked");
+                return false;
+            } catch (ExcessiveAttemptsException eae ) { 
+                onLoginFail(response,"Excessive Attempts");
+                return false;
+            }catch (AuthenticationException e) {
+                onLoginFail(response,"Authentication Error");
+                return false;
+            }catch (Exception e) {  
+    //                e.printStackTrace();  
+                onLoginFail(response,"Login Error"); //6、登录失败  
+                return false;  
+            }  
+            return true;  
+        }
+        //登录失败时默认返回401状态码 ，返回错误json 
+        private void onLoginFail(ServletResponse response,String errorString) throws IOException {  
+            HttpServletResponse httpResponse = (HttpServletResponse) response;  
+            httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);  
+            JSONObject errorJsonObject = new JSONObject();
+            errorJsonObject.put("errno", HttpServletResponse.SC_UNAUTHORIZED+"");
+            errorJsonObject.put("error", errorString);
+            httpResponse.getWriter().write(errorJsonObject.toJSONString());  
+        }
+    }
