@@ -136,6 +136,7 @@ SystemAuthorizingRealm -系统安全认证实现类
         if (user != null) {
             byte[] salt = Encodes.decodeHex(user.getPassword().substring(0,16));
             return new SimpleAuthenticationInfo(
+                // 此处判断用户密码是否合法
                 new UserPrincipal(user), user.getPassword().substring(16), ByteSource.Util.bytes(salt), getName());
         } else {
             return null;
