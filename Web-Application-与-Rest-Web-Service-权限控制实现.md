@@ -162,7 +162,6 @@ SystemAuthorizingRealm -系统安全认证实现类
                 if (StringUtils.isNotBlank(privilege.getPermission())){
                     // 添加基于Permission的权限信息
                     for (String permission : StringUtils.split(privilege.getPermission(),",")){
-                    	logger.debug("permission:"+permission);
                         info.addStringPermission(permission);
                     }
                 }
@@ -172,3 +171,22 @@ SystemAuthorizingRealm -系统安全认证实现类
             return null;
         }
     }
+
+鉴权操作
+
+有多种鉴权方式
+
+1、Controller内部判断权限
+
+    SecurityUtils.getSubject().isPermitted("admin")
+
+2、注解方式判断权限
+
+    @RequiresRoles("admin")
+
+3、TAG方式（JSP内）
+
+    <shiro:hasRole name="admin">  
+    <!— 有权限 —>  
+    </shiro:hasRole>
+
