@@ -142,3 +142,33 @@ SystemAuthorizingRealm -系统安全认证实现类
             return null;
         }
     }
+
+授权操作，进行鉴权操作时会调用此函数进行权限获取
+
+    /**
+     * 授权查询回调函数, 进行鉴权但缓存中无用户的授权信息时调用
+     */
+    @Override
+    protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principals) {
+        UserPrincipal principal = (UserPrincipal) getAvailablePrincipal(principals);
+        //获取当前用户
+        User user = getSystemService().getUserByUsername(principal.getUsername());
+        if (user != null) {
+            UserUtils.putCache("user", user);
+            SimpleAuthorizationInfo info = new SimpleAuthorizationInfo();
+            //获取用户权限列表
+            List<Privilege> list = UserUtils.getPrivilegeList();
+            for (Privilege privilege : list){
+                if (StringUtils.isNotBlank(privilege.getPermission())){
+                    // 添加基于Permission的权限信息
+                    for (String permission : StringUtils.split(privilege.getPermission(),",")){
+                    	logger.debug("permission:"+permission);
+                        info.addStringPermission(permission);
+                    }
+                }
+            }
+            return info;
+        } else {
+            return null;
+        }
+    }
