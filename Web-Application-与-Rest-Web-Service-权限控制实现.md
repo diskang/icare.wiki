@@ -304,3 +304,5 @@ Web Service 登录授权操作主要由 StatelessRealm 控制
                 getName());
         return info;
     }
+
+授权、鉴权操作与 Web Application 雷同，不再赘述
