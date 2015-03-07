@@ -1,2 +1,2 @@
-- author：焦天翼
-- email:jtygarfield@gmail.com
+- author：康世勇 焦天翼
+- email: compu@sjtu.edu.cn diskjtygarfield@gmail.com
