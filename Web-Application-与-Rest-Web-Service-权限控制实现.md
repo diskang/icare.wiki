@@ -60,3 +60,37 @@ BaseService.java
     <!-- 一种token只使用一个realm策略bean --> 
     <bean id="firstExceptionStrategy"   
         class="com.sjtu.icare.modules.sys.utils.security.FirstExceptionStrategy"/>
+
+    <!-- 安全认证过滤器 -->
+    <bean id="shiroFilter" class="org.apache.shiro.spring.web.ShiroFilterFactoryBean">
+        <!-- Shiro的核心安全接口,这个属性是必须的 -->
+        <property name="securityManager" ref="securityManager" />
+        <!-- 要求登录时的链接，默认会自动寻找Web工程根目录下的"/login.jsp"页面 -->
+        <property name="loginUrl" value="${adminPath}/login" />
+        <!-- 登录成功后要跳转的连接-->
+        <property name="successUrl" value="${adminPath}" />
+        <property name="filters">
+            <map>
+                <entry key="authc" value-ref="formAuthenticationFilter"/>
+                <entry key="statelessAuthc" value-ref="statelessAuthcFilter"/>
+            </map>
+        </property>
+        <!-- Shiro连接约束配置,即过滤链的定义 -->   
+        <!-- 下面value值的第一个'/'代表的路径是相对于HttpServletRequest.getContextPath()的值来的 -->  
+    	<!-- anon：它对应的过滤器里面是空的,什么都没做,这里.do和.jsp后面的*表示参数,比方说login.jsp?main这种 -->  
+    	<!-- authc：该过滤器下的页面必须验证后才能访问,它是Shiro内置的一个拦截器org.apache.shiro.web.filter.authc.FormAuthenticationFilter -->
+        <property name="filterChainDefinitions">
+            <value>
+                /static/** = anon
+                /userfiles/** = anon
+                ${adminPath}/login = authc
+                ${adminPath}/logout = logout
+                ${adminPath}/** = user
+                /api/** = statelessAuthc
+            </value>
+        </property>
+    </bean>
+
+
+## Web Application 权限实现
+
