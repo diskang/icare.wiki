@@ -48,12 +48,15 @@ BaseService.java
             class="com.sjtu.icare.modules.sys.utils.security.StatelessRealm">  
         <property name="cachingEnabled" value="false"/>  
     </bean>  
+    
     <!-- Subject工厂 -->  
     <bean id="subjectFactory"   
         class="com.sjtu.icare.modules.sys.utils.security.StatelessDefaultSubjectFactory"/> 
+    
     <!-- stateless Filter --> 
     <bean id="statelessAuthcFilter"   
         class="com.sjtu.icare.modules.sys.utils.security.StatelessAuthcFilter"/>
+    
     <!-- 一种token只使用一个realm策略bean --> 
     <bean id="firstExceptionStrategy"   
         class="com.sjtu.icare.modules.sys.utils.security.FirstExceptionStrategy"/>
