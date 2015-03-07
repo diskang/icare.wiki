@@ -278,3 +278,29 @@ clientDigest -加密后token
             httpResponse.getWriter().write(errorJsonObject.toJSONString());  
         }
     }
+
+### StatelessRealm ：
+
+Web Service 登录授权操作主要由 StatelessRealm 控制
+
+登录操作：
+
+    /**
+     * 认证回调函数, 登录时调用
+     */
+    @Override
+    protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken token) throws AuthenticationException {
+        StatelessToken statelessToken = (StatelessToken) token;
+        String username = statelessToken.getUsername();
+        logger.debug(username);
+        String key = getKey(username);//根据用户名获取密钥（和客户端的一样）
+        //在服务器端生成客户端参数消息摘要
+        String serverDigest = HmacSHA256Utils.digest(key, statelessToken.getParams());
+        logger.debug(serverDigest);
+        //然后进行客户端消息摘要和服务器端消息摘要的匹配
+        SimpleAuthenticationInfo info = new SimpleAuthenticationInfo(
+                username,
+                serverDigest,
+                getName());
+        return info;
+    }
