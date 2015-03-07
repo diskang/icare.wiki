@@ -27,8 +27,12 @@ BaseService.java
 ## Shiro 配置
 
 为Shiro配置多Realms以分别WebApplication与WebService的区别
+
 并且为他们分别配置拦截器拦截不同地址
+
 设置一种token只使用一个realm策略，避免在多Realm中依次匹配Realm的问题
+
+
 
     <!-- 定义 Shiro 主要业务对象  ，可以设置自定义的多Realms应用-->
     <bean id="securityManager" class="org.apache.shiro.web.mgt.DefaultWebSecurityManager">
