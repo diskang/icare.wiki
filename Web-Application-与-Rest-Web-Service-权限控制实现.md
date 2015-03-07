@@ -105,3 +105,39 @@ BaseService.java
 
 ## Web Application 权限实现
 
+Web Application 权限主要负责网站页面访问的权限管理
+
+主要由以下几个类进行控制
+
+FormAuthenticationFilter -表单验证（包含验证码）过滤类
+
+UsernamePasswordToken -用户和密码（包含验证码）令牌类
+
+CaptchaException -验证码异常处理类
+
+SystemAuthorizingRealm -系统安全认证实现类
+
+登录授权操作主要由 SystemAuthorizingRealm 控制
+
+登录操作：
+
+    protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken authcToken) throws AuthenticationException {
+        UsernamePasswordToken token = (UsernamePasswordToken) authcToken;
+        if (LoginController.isValidateCodeLogin(token.getUsername(), false, false)){
+            // 判断验证码
+            Session session = SecurityUtils.getSubject().getSession();
+            String code = (String)session.getAttribute(ValidateCodeServlet.VALIDATE_CODE);
+            if (token.getCaptcha() == null || !token.getCaptcha().toUpperCase().equals(code)){
+                throw new CaptchaException("验证码错误.");
+            }
+        }
+        SystemService systemService = getSystemService();
+        User user = systemService.getUserByUsername(token.getUsername());
+        if (user != null) {
+            byte[] salt = Encodes.decodeHex(user.getPassword().substring(0,16));
+            return new SimpleAuthenticationInfo(
+                new UserPrincipal(user), user.getPassword().substring(16), ByteSource.Util.bytes(salt), getName());
+        } else {
+            return null;
+        }
+    }
