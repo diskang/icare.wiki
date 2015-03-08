@@ -403,3 +403,23 @@ Web Service 是无状态应用，不能保存session
         }
     }
 
+## 解决多Realm鉴权冲突问题
+
+由于shiro在鉴权过程中采用遍历Realms方式，所以需要判断该principal是否属于该realm
+
+采用重写鉴权函数isPermitted实现：
+
+    /**
+     * {@inheritDoc}
+     * 重写函数，如果不是web app登录，则用无状态授权
+     */
+    @Override
+    public boolean isPermitted(PrincipalCollection principals, String permission) {
+        if (principals.fromRealm(getName()).isEmpty()) {
+        	logger.debug("not web app auth");
+            return false;
+        }
+        else {
+            return super.isPermitted(principals, permission);
+        }
+    }
