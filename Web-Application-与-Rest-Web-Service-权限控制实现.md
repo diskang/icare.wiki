@@ -311,6 +311,8 @@ Web Service 登录授权操作主要由 StatelessRealm 控制
 
 错误的分别处理类：CustomSimpleMappingExceptionResolver
 
+采用了检查请求HTTP头中的Accept信息的方式，若请求application/json则认为是无状态请求
+
     @Override
     protected ModelAndView doResolveException(HttpServletRequest request,
             HttpServletResponse response,
@@ -360,6 +362,44 @@ Web Service 登录授权操作主要由 StatelessRealm 控制
         </property>  
     </bean>
 
+## 解决不同 realm 的不同登录方式的问题
 
+Web Application 需要用 session 进行状态保持
 
+Web Service 是无状态应用，不能保存session
+
+所以需要分别这两种访问形式进行登录操作
+
+用MultiSessionStorageEvaluator implements SessionStorageEvaluator 进行 session 是否存储的设置
+
+采用了检查请求HTTP头中的Accept信息的方式，若请求application/json则认为是无状态请求
+
+    public class MultiSessionStorageEvaluator implements SessionStorageEvaluator{
+        private static final Logger logger = Logger.getLogger(MultiSessionStorageEvaluator.class);
+        public boolean isSessionStorageEnabled(Subject subject) {
+    
+              boolean enabled = false;
+    
+              if(WebUtils.isWeb(subject)) {
+    
+                HttpServletRequest request = WebUtils.getHttpRequest(subject);
+                if (request.getHeader("accept").indexOf("application/json")<0) {
+                    enabled = true;
+                }
+                else {
+                    enabled = false;
+                }
+                //set 'enabled' based on the current request.
+    
+              } else {
+    
+                //not a web request - maybe a RMI or daemon invocation?
+    
+                //set 'enabled' another way …
+                
+                  return enabled;
+              }
+              return enabled;
+        }
+    }
 
