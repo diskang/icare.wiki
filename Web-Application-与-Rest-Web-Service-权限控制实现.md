@@ -196,7 +196,7 @@ Rest Web Service 权限主要负责API的权限管理
 
 主要由以下几个类进行控制
 
-StatelessDefaultSubjectFactory -无状态Subject实现类
+StatelessDefaultSubjectFactory -无状态Subject实现类(没用，已删除)
 
 StatelessToken -无状态token令牌类
 
@@ -306,3 +306,60 @@ Web Service 登录授权操作主要由 StatelessRealm 控制
     }
 
 授权、鉴权操作与 Web Application 雷同，不再赘述
+
+## Web Application 与 Web Service 403 错误的分别处理
+
+错误的分别处理类：CustomSimpleMappingExceptionResolver
+
+    @Override
+    protected ModelAndView doResolveException(HttpServletRequest request,
+            HttpServletResponse response,
+            Object handler,
+            Exception ex) {
+
+        // Expose ModelAndView for chosen error view.
+        String viewName = determineViewName(ex, request);
+        if (viewName != null) {//JSP格式返回
+            if(!(request.getHeader("accept").indexOf("application/json")>-1)){//如果不是异步请求
+                // Apply HTTP status code for error views, if specified.
+                // Only apply it if we're processing a top-level request.
+                Integer statusCode = Integer.parseInt(viewName.split("/")[1]);
+                if (statusCode != null) {
+                    applyStatusCodeIfPossible(request, response, statusCode);
+                    return getModelAndView(viewName, ex, request);
+                }
+            }else{//JSON格式返回
+                JSONObject errorJson = new JSONObject();
+                if(ex.getClass().equals(UnauthorizedException.class)){
+                    errorJson.put("error", "Unauthorized");
+                    errorJson.put("errno", HttpStatus.UNAUTHORIZED);
+                }
+                
+                try {
+                    response.setContentType("application/json");
+                    response.getWriter().write(errorJson.toJSONString());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                return new ModelAndView();
+            }
+            return null;
+        }
+        else {
+            return null;
+        }
+    }
+
+在Spring中的配置：
+
+    <bean class="com.sjtu.icare.common.web.CustomSimpleMappingExceptionResolver">        
+        <property name="exceptionMappings">  
+            <props>  
+                <prop key="org.apache.shiro.authz.UnauthorizedException">error/403</prop>
+            </props>  
+        </property>  
+    </bean>
+
+
+
+
